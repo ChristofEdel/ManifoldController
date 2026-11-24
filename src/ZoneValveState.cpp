@@ -21,7 +21,7 @@ ZoneValveState updateZoneValveState() {
 
     // Check if there are any zones which are calling for heat.
     bool anyZoneCallingForHeat = false;
-    for (NeohubZone z : NeohubZoneManager.getActiveZones()) {
+    for (NeohubZone z : NeohubZoneManager.getAllZones()) {
         NeohubZoneData* d = NeohubZoneManager.getZoneData(z.id);
         if (d && d->demand) {
             anyZoneCallingForHeat = true;

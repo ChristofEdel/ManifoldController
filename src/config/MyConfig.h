@@ -106,7 +106,7 @@ public:
     // Dummies so shared code compiles
     inline float getBoilerDefaultSetpointForHeating() { return 0; };
     inline float getBoilerFlowAddOn() { return 0; };
-
+    inline bool getLogBoilerControlToSerial() { return false; }
     void applyDefaults();
 
 
