@@ -77,6 +77,11 @@ void CMyWebServer::respondWithHeatingConfigPage(AsyncWebServerRequest *request) 
 
       html.block("Heating Parameters", [this, &html]{
         html.fieldTable( [this, &html] {
+          html.fieldTableRow("Room Setpoint", [&html]{
+            html.fieldTableInput("name='setpoint' type='text' class='num-3em'", Config.getRoomSetpoint(), 1);
+            html.print("<td>&deg;C</td>");
+          });
+
           html.fieldTableRow("Control Mode", [&html]{
             html.element("td", "colspan=3", [&html]{
               html.select("name='mode' onchange='toggleHeatingControlFields()'", [&html]{
@@ -87,20 +92,23 @@ void CMyWebServer::respondWithHeatingConfigPage(AsyncWebServerRequest *request) 
             });
           });
 
-          html.fieldTableRow("Room Setpoint", [&html]{
-            html.fieldTableInput("name='setpoint' type='text' class='num-3em'", Config.getRoomSetpoint(), 1);
-            html.print("<td>&deg;C</td>");
-          });
-
           String wcFieldDisplay = 
             Config.getControlMode() == ValveManagerControlMode::WeatherCompensation 
             || Config.getControlMode() == ValveManagerControlMode::Hybrid 
             ? nullptr : "style='display: none'";
-          html.fieldTableRow("Control Point", wcFieldDisplay.c_str(), nullptr, [&html]{
-            html.fieldTableInput("name='wc-oat' type='text' class='num-3em'", Config.getWeatherControlOat(), 1);
+          html.fieldTableRow("Balance Point", wcFieldDisplay.c_str(), nullptr, [&html]{
+            html.fieldTableInput("name='wc-bp' type='text' class='num-3em'", Config.getWeatherControlBalancePoint(), 1);
+            html.print("<td>&deg;C</td>");
+          });
+          html.fieldTableRow("Design Point", wcFieldDisplay.c_str(), nullptr, [&html]{
+            html.fieldTableInput("name='wc-oat' type='text' class='num-3em'", Config.getWeatherControlDesignOat(), 1);
             html.print("<td>&deg;C outside &rArr;");
-            html.input("name='wc-flow' type='text' class='num-3em'", Config.getWeatherControlFlow(), 1);
+            html.input("name='wc-flow' type='text' class='num-3em'", Config.getWeatherControlDesignFlow(), 1);
             html.print("&deg;C flow</td>");
+          });
+          html.fieldTableRow("Slope", wcFieldDisplay.c_str(), nullptr, [&html]{
+            double slope = (Config.getWeatherControlDesignFlow() - Config.getWeatherControlBalancePoint()) / (Config.getWeatherControlBalancePoint() - Config.getWeatherControlDesignOat());
+            html.printf("<td>%.2f</td>", slope);
           });
           html.fieldTableRow("Exponent", wcFieldDisplay.c_str(), nullptr, [&html]{
             html.fieldTableInput("name='wc-exp' type='text' class='num-3em'", Config.getWeatherControlExponent(), 2);
@@ -312,11 +320,14 @@ void CMyWebServer::processHeatingConfigPagePost(AsyncWebServerRequest *request) 
     else if (key == "room-is") {
       pidReconfigured |= update(Config.getRoomIntegralMinutes(), &CConfig::setRoomIntegralMinutes, p->value());
     }
+    else if (key == "wc-bp") {
+      pidReconfigured |= update(Config.getWeatherControlBalancePoint(), &CConfig::setWeatherControlBalancePoint, p->value());
+    }
     else if (key == "wc-oat") {
-      pidReconfigured |= update(Config.getWeatherControlOat(), &CConfig::setWeatherControlOat, p->value());
+      pidReconfigured |= update(Config.getWeatherControlDesignOat(), &CConfig::setWeatherControlDesignOat, p->value());
     }
     else if (key == "wc-flow") {
-      pidReconfigured |= update(Config.getWeatherControlFlow(), &CConfig::setWeatherControlFlow, p->value());
+      pidReconfigured |= update(Config.getWeatherControlDesignFlow(), &CConfig::setWeatherControlDesignFlow, p->value());
     }
     else if (key == "wc-exp") {
       pidReconfigured |= update(Config.getWeatherControlExponent(), &CConfig::setWeatherControlExponent, p->value());

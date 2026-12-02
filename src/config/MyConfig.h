@@ -52,8 +52,9 @@
     \
     X(long,                    ControlModeAsInt,              , "") \
     \
-    X(double,                  WeatherControlOat,             , "") \
-    X(double,                  WeatherControlFlow,            , "") \
+    X(double,                  WeatherControlBalancePoint,    , "") \
+    X(double,                  WeatherControlDesignOat,       , "") \
+    X(double,                  WeatherControlDesignFlow,      , "") \
     X(double,                  WeatherControlExponent,        , "") \
     \
     X(double,                  HybridTweakBandWidth,          , "") \

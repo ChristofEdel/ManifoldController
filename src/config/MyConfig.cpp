@@ -133,8 +133,14 @@ void CConfig::load()
     #undef CONFIG_LOAD
     
     // Transition
-    if (configJson["controlModeAsInt"].isNull() && !configJson["controlModeAsInt"].isNull()) {
-        _ControlModeAsInt = configJson["controlModeAsInt"].as<long>();
+    if (configJson["weatherControlDesignOat"].isNull() && !configJson["weatherControlOat"].isNull()) {
+        _WeatherControlDesignOat = configJson["weatherControlOat"].as<double>();
+    }
+    if (configJson["weatherControlDesignFlow"].isNull() && !configJson["weatherControlFlow"].isNull()) {
+        _WeatherControlDesignFlow = configJson["weatherControlFlow"].as<double>();
+    }
+    if (configJson["weatherControlBalancePoint"].isNull() && !configJson["roomSetpoint"].isNull()) {
+        _WeatherControlBalancePoint = configJson["roomSetpoint"].as<double>();
     }
 
     // Iterate over sensors
